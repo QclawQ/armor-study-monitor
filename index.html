@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARMOR Study Monitor — FMT Anti-Aging Clinical Trials</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1a1a2e;
+  --ink-light: #4a4a5e;
+  --ink-muted: #8888a0;
+  --parchment: #faf9f6;
+  --cream: #f5f3ee;
+  --border: #e2dfd8;
+  --border-light: #eeebe4;
+  --accent: #2d5016;
+  --accent-light: #e8f0e2;
+  --accent-warm: #8b6914;
+  --phase1: #5b8c3e;
+  --phase2: #2d7d9a;
+  --phase3: #8b4513;
+  --phase4: #6b3fa0;
+  --recruiting: #2d7d3e;
+  --completed: #2d5016;
+  --active: #2d7d9a;
+  --withdrawn: #8b4513;
+  --not-recruiting: #8888a0;
+  --serif: 'Cormorant Garamond', 'Georgia', serif;
+  --sans: 'Source Sans 3', 'Helvetica Neue', sans-serif;
+  --mono: 'JetBrains Mono', 'Consolas', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--sans);
+  background: var(--parchment);
+  color: var(--ink);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Header */
+.masthead {
+  border-bottom: 2px solid var(--ink);
+  padding: 2.5rem 0 1.5rem;
+  margin-bottom: 0;
+  background: var(--parchment);
+}
+
+.masthead-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.journal-title {
+  font-family: var(--serif);
+  font-size: 2.8rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.journal-title .accent-mark {
+  color: var(--accent);
+}
+
+.journal-subtitle {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--ink-light);
+  margin-top: 0.3rem;
+}
+
+.masthead-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  font-family: var(--sans);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Stats Bar */
+.stats-bar {
+  background: var(--cream);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 0;
+}
+
+.stats-bar-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  display: flex;
+  gap: 2.5rem;
+  flex-wrap: wrap;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.stat-value {
+  font-family: var(--serif);
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.stat-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+  margin-top: 0.15rem;
+}
+
+/* Controls */
+.controls-section {
+  max-width: 1200px;
+  margin: 1.5rem auto 0;
+  padding: 0 2rem;
+}
+
+.filter-bar {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.filter-btn {
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--border);
+  background: white;
+  color: var(--ink-light);
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 0.15s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.filter-btn:hover { border-color: var(--ink-light); color: var(--ink); }
+.filter-btn.active { background: var(--ink); color: white; border-color: var(--ink); }
+
+.search-input {
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--border);
+  background: white;
+  color: var(--ink);
+  border-radius: 2px;
+  width: 260px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.search-input:focus { border-color: var(--ink-light); }
+.search-input::placeholder { color: var(--ink-muted); }
+
+/* Main Content */
+.content {
+  max-width: 1200px;
+  margin: 1.5rem auto 3rem;
+  padding: 0 2rem;
+}
+
+/* Loading State */
+.loading-state {
+  text-align: center;
+  padding: 4rem 2rem;
+}
+
+.loading-spinner {
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-text {
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--ink-muted);
+  margin-top: 1rem;
+  font-size: 1rem;
+}
+
+/* Study Cards */
+.studies-grid {
+  display: grid;
+  gap: 0;
+}
+
+.study-card {
+  border-bottom: 1px solid var(--border);
+  padding: 1.5rem 0;
+  animation: fadeIn 0.3s ease;
+  transition: background 0.15s;
+}
+
+.study-card:first-child { padding-top: 0; }
+
+.study-card:hover {
+  background: rgba(245, 243, 238, 0.5);
+  margin: 0 -1rem;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.study-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 0.6rem;
+}
+
+.study-nctid {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--accent);
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+
+.study-nctid a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.15s;
+}
+
+.study-nctid a:hover { border-bottom-color: var(--accent); }
+
+.study-badges {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.badge {
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.2rem 0.55rem;
+  border-radius: 1px;
+  white-space: nowrap;
+}
+
+.badge-phase {
+  background: var(--cream);
+  color: var(--ink-light);
+  border: 1px solid var(--border);
+}
+
+.badge-status { color: white; }
+.badge-status.recruiting { background: var(--recruiting); }
+.badge-status.completed { background: var(--completed); }
+.badge-status.active { background: var(--active); }
+.badge-status.withdrawn { background: var(--withdrawn); }
+.badge-status.not-recruiting { background: var(--not-recruiting); }
+.badge-status.other-status { background: var(--ink-muted); }
+
+.study-title {
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+  margin-bottom: 0.5rem;
+}
+
+.study-sponsor {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  font-style: italic;
+  margin-bottom: 0.5rem;
+}
+
+.study-description {
+  font-size: 0.88rem;
+  color: var(--ink-light);
+  line-height: 1.55;
+  margin-bottom: 0.75rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.study-meta {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.meta-label {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.68rem;
+}
+
+.meta-value {
+  color: var(--ink-light);
+}
+
+/* Timeline indicator */
+.study-timeline {
+  margin-top: 0.75rem;
+  height: 3px;
+  background: var(--border-light);
+  border-radius: 1px;
+  position: relative;
+  overflow: hidden;
+}
+
+.timeline-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 1px;
+  transition: width 0.5s ease;
+}
+
+/* Conditions Tags */
+.study-conditions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-top: 0.6rem;
+}
+
+.condition-tag {
+  font-size: 0.68rem;
+  padding: 0.15rem 0.5rem;
+  background: var(--accent-light);
+  color: var(--accent);
+  border-radius: 1px;
+  font-weight: 500;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+}
+
+.empty-state h3 {
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: var(--ink-light);
+}
+
+.empty-state p {
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+}
+
+/* Footer */
+.footer {
+  border-top: 2px solid var(--ink);
+  padding: 1.5rem 0;
+  margin-top: 2rem;
+}
+
+.footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.footer-inner a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .journal-title { font-size: 2rem; }
+  .stats-bar-inner { gap: 1.5rem; }
+  .study-header { flex-direction: column; gap: 0.5rem; }
+  .study-meta { gap: 1rem; }
+  .search-input { width: 100%; }
+  .filter-bar { gap: 0.5rem; }
+  .masthead-meta { flex-direction: column; align-items: flex-start; gap: 0.3rem; }
+}
+
+/* Phase distribution mini chart */
+.phase-dist {
+  display: flex;
+  gap: 0;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 0.75rem;
+  background: var(--border-light);
+}
+
+.phase-dist .segment {
+  height: 100%;
+  transition: width 0.5s ease;
+}
+
+.phase-dist .seg-1 { background: var(--phase1); }
+.phase-dist .seg-2 { background: var(--phase2); }
+.phase-dist .seg-3 { background: var(--phase3); }
+.phase-dist .seg-4 { background: var(--phase4); }
+.phase-dist .seg-na { background: var(--ink-muted); }
+
+/* Category section headers */
+.category-header {
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--ink);
+  padding: 1.25rem 0 0.75rem;
+  border-bottom: 1px solid var(--ink);
+  margin-bottom: 0;
+  margin-top: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.category-header:first-child { margin-top: 0; }
+
+.category-count {
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Error State */
+.error-state {
+  text-align: center;
+  padding: 3rem 2rem;
+  background: #fef5f5;
+  border: 1px solid #f0d0d0;
+  border-radius: 2px;
+}
+
+.error-state h3 {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  color: #8b3030;
+  margin-bottom: 0.5rem;
+}
+
+.error-state p {
+  color: #6b4040;
+  font-size: 0.88rem;
+}
+
+.retry-btn {
+  font-family: var(--sans);
+  margin-top: 1rem;
+  padding: 0.5rem 1.2rem;
+  background: var(--ink);
+  color: white;
+  border: none;
+  cursor: pointer;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.retry-btn:hover { background: var(--ink-light); }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <h1 class="journal-title">ARMOR <span class="accent-mark">Study Monitor</span></h1>
+    <p class="journal-subtitle">Fecal Microbiota Transplant &amp; Microbiome-Based Anti-Aging Clinical Trials</p>
+    <div class="masthead-meta">
+      <span>Live data from ClinicalTrials.gov</span>
+      <span id="last-updated">Loading…</span>
+    </div>
+  </div>
+</header>
+
+<div class="stats-bar">
+  <div class="stats-bar-inner">
+    <div class="stat-item">
+      <span class="stat-value" id="stat-total">—</span>
+      <span class="stat-label">Total Studies</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value" id="stat-recruiting">—</span>
+      <span class="stat-label">Recruiting</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value" id="stat-completed">—</span>
+      <span class="stat-label">Completed</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value" id="stat-enrollment">—</span>
+      <span class="stat-label">Total Enrollment</span>
+    </div>
+    <div class="stat-item">
+      <div class="phase-dist" id="phase-dist"></div>
+      <span class="stat-label" style="margin-top:0.25rem">Phase Distribution</span>
+    </div>
+  </div>
+</div>
+
+<div class="controls-section">
+  <div class="filter-bar">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="recruiting">Recruiting</button>
+    <button class="filter-btn" data-filter="active">Active</button>
+    <button class="filter-btn" data-filter="completed">Completed</button>
+    <button class="filter-btn" data-filter="withdrawn">Not Active</button>
+    <input type="text" class="search-input" id="search-input" placeholder="Search studies, conditions, sponsors…">
+  </div>
+</div>
+
+<main class="content" id="main-content">
+  <div class="loading-state" id="loading">
+    <div class="loading-spinner"></div>
+    <p class="loading-text">Querying ClinicalTrials.gov…</p>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <span>Data source: <a href="https://clinicaltrials.gov" target="_blank" rel="noopener">ClinicalTrials.gov</a> API v2</span>
+    <span>Built by Q · ARMOR Study Monitor</span>
+  </div>
+</footer>
+
+<script>
+const API_BASE = 'https://clinicaltrials.gov/api/v2/studies';
+
+// Search queries covering FMT + microbiome + aging/longevity
+const SEARCH_QUERIES = [
+  'fecal microbiota transplant aging',
+  'fecal microbiota transplant longevity',
+  'gut microbiome aging clinical trial',
+  'microbiome transplant anti-aging',
+  'FMT frailty elderly',
+  'fecal transplant elderly microbiome',
+  'gut microbiota rejuvenation',
+  'microbiome restoration aging',
+  'probiotics aging longevity clinical trial',
+  'gut-brain axis aging clinical trial'
+];
+
+const FIELDS = [
+  'NCTId',
+  'BriefTitle',
+  'OfficialTitle',
+  'OverallStatus',
+  'Phase',
+  'StartDate',
+  'CompletionDate',
+  'EnrollmentCount',
+  'EnrollmentType',
+  'BriefSummary',
+  'Condition',
+  'LeadSponsorName',
+  'LocationCity',
+  'LocationCountry',
+  'InterventionName',
+  'StudyType'
+].join('|');
+
+let allStudies = [];
+let currentFilter = 'all';
+let searchTerm = '';
+
+async function fetchStudies() {
+  const seen = new Set();
+  const studies = [];
+
+  for (const query of SEARCH_QUERIES) {
+    try {
+      const url = `${API_BASE}?query.term=${encodeURIComponent(query)}&pageSize=50&format=json`;
+      const resp = await fetch(url);
+      if (!resp.ok) continue;
+      const data = await resp.json();
+      if (data.studies) {
+        for (const s of data.studies) {
+          const nctId = s.protocolSection?.identificationModule?.nctId;
+          if (nctId && !seen.has(nctId)) {
+            seen.add(nctId);
+            studies.push(parseStudy(s));
+          }
+        }
+      }
+    } catch (e) {
+      console.warn(`Query failed: ${query}`, e);
+    }
+  }
+
+  // Filter for relevance — must mention microbiome/FMT/gut AND aging/elderly/longevity
+  const microbiomeTerms = /microbi|fmt|fecal|faecal|gut flora|probiotic|transplant.*microb|bifidobact|lactobacill/i;
+  const agingTerms = /ag[ei]ng|elderly|older adult|geriatr|longevity|frail|senescen|rejuvenat|lifespan|gerontol|anti.?aging|biological age|epigenetic clock/i;
+
+  const filtered = studies.filter(s => {
+    const text = `${s.title} ${s.officialTitle} ${s.summary} ${s.conditions.join(' ')} ${s.interventions.join(' ')}`;
+    return microbiomeTerms.test(text) && agingTerms.test(text);
+  });
+
+  // Also keep broader microbiome aging studies even without strict FMT
+  const broader = studies.filter(s => {
+    if (filtered.find(f => f.nctId === s.nctId)) return false;
+    const text = `${s.title} ${s.officialTitle} ${s.summary} ${s.conditions.join(' ')} ${s.interventions.join(' ')}`;
+    const hasMicrobiome = microbiomeTerms.test(text);
+    const hasAging = agingTerms.test(text);
+    const hasGut = /gut|intestin|colonic|gastrointestin/i.test(text);
+    return (hasMicrobiome && hasAging) || (hasGut && hasAging && /transplant|probiot|microb/i.test(text));
+  });
+
+  return [...filtered, ...broader].sort((a, b) => {
+    const statusOrder = { 'RECRUITING': 0, 'ACTIVE_NOT_RECRUITING': 1, 'ENROLLING_BY_INVITATION': 1, 'NOT_YET_RECRUITING': 2, 'COMPLETED': 3 };
+    const aOrder = statusOrder[a.status] ?? 4;
+    const bOrder = statusOrder[b.status] ?? 4;
+    if (aOrder !== bOrder) return aOrder - bOrder;
+    return (b.startDate || 0) - (a.startDate || 0);
+  });
+}
+
+function parseStudy(raw) {
+  const proto = raw.protocolSection || {};
+  const id = proto.identificationModule || {};
+  const status = proto.statusModule || {};
+  const design = proto.designModule || {};
+  const desc = proto.descriptionModule || {};
+  const cond = proto.conditionsModule || {};
+  const sponsor = proto.sponsorCollaboratorsModule || {};
+  const arms = proto.armsInterventionsModule || {};
+  const contacts = proto.contactsLocationsModule || {};
+
+  const phases = design.phases || [];
+  const locations = contacts.locations || [];
+
+  return {
+    nctId: id.nctId || '',
+    title: id.briefTitle || 'Untitled Study',
+    officialTitle: id.officialTitle || '',
+    status: status.overallStatus || 'UNKNOWN',
+    phases: phases,
+    startDate: parseTrialDate(status.startDateStruct),
+    completionDate: parseTrialDate(status.completionDateStruct),
+    enrollment: design.enrollmentInfo?.count || 0,
+    enrollmentType: design.enrollmentInfo?.type || '',
+    summary: desc.briefSummary || '',
+    conditions: cond.conditions || [],
+    sponsor: sponsor.leadSponsor?.name || 'Unknown',
+    interventions: (arms.interventions || []).map(i => i.name || '').filter(Boolean),
+    locations: locations.slice(0, 3).map(l => [l.city, l.country].filter(Boolean).join(', ')),
+    studyType: design.studyType || ''
+  };
+}
+
+function parseTrialDate(dateStruct) {
+  if (!dateStruct || !dateStruct.date) return null;
+  return new Date(dateStruct.date).getTime();
+}
+
+function formatDate(ts) {
+  if (!ts) return '—';
+  return new Date(ts).toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+}
+
+function statusClass(status) {
+  switch (status) {
+    case 'RECRUITING': return 'recruiting';
+    case 'ACTIVE_NOT_RECRUITING': return 'active';
+    case 'ENROLLING_BY_INVITATION': return 'active';
+    case 'NOT_YET_RECRUITING': return 'active';
+    case 'COMPLETED': return 'completed';
+    case 'WITHDRAWN': case 'TERMINATED': case 'SUSPENDED': return 'withdrawn';
+    default: return 'other-status';
+  }
+}
+
+function statusLabel(status) {
+  const map = {
+    'RECRUITING': 'Recruiting',
+    'ACTIVE_NOT_RECRUITING': 'Active',
+    'ENROLLING_BY_INVITATION': 'Enrolling',
+    'NOT_YET_RECRUITING': 'Not Yet Recruiting',
+    'COMPLETED': 'Completed',
+    'WITHDRAWN': 'Withdrawn',
+    'TERMINATED': 'Terminated',
+    'SUSPENDED': 'Suspended',
+    'UNKNOWN_STATUS': 'Unknown'
+  };
+  return map[status] || status;
+}
+
+function phaseLabel(phases) {
+  if (!phases || phases.length === 0) return 'N/A';
+  return phases.map(p => {
+    if (p === 'PHASE1') return 'Phase I';
+    if (p === 'PHASE2') return 'Phase II';
+    if (p === 'PHASE3') return 'Phase III';
+    if (p === 'PHASE4') return 'Phase IV';
+    if (p === 'EARLY_PHASE1') return 'Early Phase I';
+    if (p === 'NA') return 'N/A';
+    return p;
+  }).join(' / ');
+}
+
+function calculateProgress(startDate, completionDate) {
+  if (!startDate || !completionDate) return 0;
+  const now = Date.now();
+  if (now >= completionDate) return 100;
+  if (now <= startDate) return 0;
+  return Math.round(((now - startDate) / (completionDate - startDate)) * 100);
+}
+
+function renderStudy(study) {
+  const progress = calculateProgress(study.startDate, study.completionDate);
+  const locations = study.locations.length > 0 ? study.locations.join(' · ') : '';
+
+  return `
+    <article class="study-card">
+      <div class="study-header">
+        <span class="study-nctid">
+          <a href="https://clinicaltrials.gov/study/${study.nctId}" target="_blank" rel="noopener">${study.nctId}</a>
+        </span>
+        <div class="study-badges">
+          <span class="badge badge-phase">${phaseLabel(study.phases)}</span>
+          <span class="badge badge-status ${statusClass(study.status)}">${statusLabel(study.status)}</span>
+        </div>
+      </div>
+      <h3 class="study-title">${study.title}</h3>
+      <p class="study-sponsor">${study.sponsor}</p>
+      ${study.summary ? `<p class="study-description">${study.summary}</p>` : ''}
+      <div class="study-meta">
+        <div class="meta-item">
+          <span class="meta-label">Enrollment</span>
+          <span class="meta-value">${study.enrollment > 0 ? study.enrollment.toLocaleString() : '—'}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Start</span>
+          <span class="meta-value">${formatDate(study.startDate)}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Est. Completion</span>
+          <span class="meta-value">${formatDate(study.completionDate)}</span>
+        </div>
+        ${locations ? `<div class="meta-item"><span class="meta-label">Location</span><span class="meta-value">${locations}</span></div>` : ''}
+      </div>
+      ${study.conditions.length > 0 ? `
+        <div class="study-conditions">
+          ${study.conditions.slice(0, 5).map(c => `<span class="condition-tag">${c}</span>`).join('')}
+        </div>
+      ` : ''}
+      ${study.startDate ? `
+        <div class="study-timeline">
+          <div class="timeline-fill" style="width: ${progress}%"></div>
+        </div>
+      ` : ''}
+    </article>
+  `;
+}
+
+function updateStats(studies) {
+  document.getElementById('stat-total').textContent = studies.length;
+  document.getElementById('stat-recruiting').textContent = studies.filter(s => s.status === 'RECRUITING').length;
+  document.getElementById('stat-completed').textContent = studies.filter(s => s.status === 'COMPLETED').length;
+
+  const totalEnrollment = studies.reduce((sum, s) => sum + (s.enrollment || 0), 0);
+  document.getElementById('stat-enrollment').textContent = totalEnrollment.toLocaleString();
+
+  // Phase distribution
+  const phaseCounts = { '1': 0, '2': 0, '3': 0, '4': 0, 'na': 0 };
+  studies.forEach(s => {
+    const p = s.phases;
+    if (!p || p.length === 0 || p.includes('NA')) phaseCounts.na++;
+    else if (p.includes('PHASE1') || p.includes('EARLY_PHASE1')) phaseCounts['1']++;
+    else if (p.includes('PHASE2')) phaseCounts['2']++;
+    else if (p.includes('PHASE3')) phaseCounts['3']++;
+    else if (p.includes('PHASE4')) phaseCounts['4']++;
+    else phaseCounts.na++;
+  });
+
+  const total = studies.length || 1;
+  const distEl = document.getElementById('phase-dist');
+  distEl.style.width = '120px';
+  distEl.innerHTML = `
+    <div class="segment seg-1" style="width:${(phaseCounts['1']/total)*100}%" title="Phase I: ${phaseCounts['1']}"></div>
+    <div class="segment seg-2" style="width:${(phaseCounts['2']/total)*100}%" title="Phase II: ${phaseCounts['2']}"></div>
+    <div class="segment seg-3" style="width:${(phaseCounts['3']/total)*100}%" title="Phase III: ${phaseCounts['3']}"></div>
+    <div class="segment seg-4" style="width:${(phaseCounts['4']/total)*100}%" title="Phase IV: ${phaseCounts['4']}"></div>
+    <div class="segment seg-na" style="width:${(phaseCounts.na/total)*100}%" title="N/A: ${phaseCounts.na}"></div>
+  `;
+}
+
+function getFilteredStudies() {
+  return allStudies.filter(s => {
+    // Status filter
+    if (currentFilter === 'recruiting' && s.status !== 'RECRUITING') return false;
+    if (currentFilter === 'active' && !['ACTIVE_NOT_RECRUITING', 'ENROLLING_BY_INVITATION', 'NOT_YET_RECRUITING'].includes(s.status)) return false;
+    if (currentFilter === 'completed' && s.status !== 'COMPLETED') return false;
+    if (currentFilter === 'withdrawn' && !['WITHDRAWN', 'TERMINATED', 'SUSPENDED'].includes(s.status)) return false;
+
+    // Search filter
+    if (searchTerm) {
+      const text = `${s.title} ${s.officialTitle} ${s.nctId} ${s.summary} ${s.conditions.join(' ')} ${s.sponsor} ${s.interventions.join(' ')}`.toLowerCase();
+      return text.includes(searchTerm.toLowerCase());
+    }
+
+    return true;
+  });
+}
+
+function renderStudies(studies) {
+  const content = document.getElementById('main-content');
+
+  if (studies.length === 0) {
+    content.innerHTML = `
+      <div class="empty-state">
+        <h3>No studies match your criteria</h3>
+        <p>Try adjusting your filters or search terms.</p>
+      </div>
+    `;
+    return;
+  }
+
+  // Group by status category
+  const groups = {
+    'Active Studies': studies.filter(s => ['RECRUITING', 'ACTIVE_NOT_RECRUITING', 'ENROLLING_BY_INVITATION', 'NOT_YET_RECRUITING'].includes(s.status)),
+    'Completed Studies': studies.filter(s => s.status === 'COMPLETED'),
+    'Inactive Studies': studies.filter(s => ['WITHDRAWN', 'TERMINATED', 'SUSPENDED', 'UNKNOWN_STATUS', 'UNKNOWN'].includes(s.status))
+  };
+
+  let html = '';
+  for (const [label, group] of Object.entries(groups)) {
+    if (group.length === 0) continue;
+    html += `<div class="category-header"><span>${label}</span><span class="category-count">${group.length} ${group.length === 1 ? 'study' : 'studies'}</span></div>`;
+    html += '<div class="studies-grid">';
+    html += group.map(renderStudy).join('');
+    html += '</div>';
+  }
+
+  content.innerHTML = html;
+}
+
+function showError(msg) {
+  document.getElementById('main-content').innerHTML = `
+    <div class="error-state">
+      <h3>Unable to Load Studies</h3>
+      <p>${msg}</p>
+      <button class="retry-btn" onclick="init()">Retry</button>
+    </div>
+  `;
+}
+
+// Event Listeners
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    renderStudies(getFilteredStudies());
+  });
+});
+
+document.getElementById('search-input').addEventListener('input', (e) => {
+  searchTerm = e.target.value;
+  renderStudies(getFilteredStudies());
+});
+
+async function init() {
+  document.getElementById('main-content').innerHTML = `
+    <div class="loading-state" id="loading">
+      <div class="loading-spinner"></div>
+      <p class="loading-text">Querying ClinicalTrials.gov…</p>
+    </div>
+  `;
+
+  try {
+    allStudies = await fetchStudies();
+    updateStats(allStudies);
+    renderStudies(getFilteredStudies());
+    document.getElementById('last-updated').textContent = `Updated ${new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`;
+  } catch (e) {
+    console.error('Failed to fetch studies:', e);
+    showError('Could not connect to ClinicalTrials.gov. Please check your connection and try again.');
+  }
+}
+
+init();
+</script>
+
+</body>
+</html>
